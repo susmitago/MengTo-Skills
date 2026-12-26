@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { findRemoteUrl } from "./lib/remote-urls.mjs";
 
 const root = process.cwd();
 const skillFiles = execFileSync(
@@ -116,7 +117,8 @@ for (const skillFile of skillFiles) {
     if (!sourceDerived && category !== "codex" && !html.includes("prefers-reduced-motion")) {
       fail(path.relative(root, htmlFile), "missing reduced-motion fallback");
     }
-    if (!sourceDerived && /https?:\/\/[^"'\s<>]+/i.test(html)) fail(path.relative(root, htmlFile), "remote URL found; demos must be self-contained");
+    const remoteUrl = sourceDerived ? null : findRemoteUrl(html);
+    if (remoteUrl) fail(path.relative(root, htmlFile), "remote URL found; demos must be self-contained: " + remoteUrl);
     if (/\/Users\/|file:\/\//i.test(html)) fail(path.relative(root, htmlFile), "personal absolute path found");
     if (!sourceDerived && /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(html)) fail(path.relative(root, htmlFile), "email address found");
 
